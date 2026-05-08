@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fio Invisível</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #0d0d0d;
+      --color-conexao:    #c0392b;
+      --color-intimidade: #6d2077;
+      --color-desejo:     #b5451b;
+      --color-humor:      #1a5276;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: #fff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      transition: opacity 0.35s ease;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ── SCREEN 1 — START ── */
+    #screen-start .app-title {
+      font-size: clamp(36px, 10vw, 52px);
+      font-weight: 300;
+      letter-spacing: -0.5px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    #screen-start .app-subtitle {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 400;
+      opacity: 0.4;
+      letter-spacing: 2px;
+      text-transform: lowercase;
+    }
+
+    #screen-start .btn-start {
+      margin-top: 72px;
+    }
+
+    /* ── SCREEN 2 — GAME ── */
+    #screen-game {
+      justify-content: space-between;
+      padding-top: max(env(safe-area-inset-top), 28px);
+      padding-bottom: max(env(safe-area-inset-bottom), 24px);
+    }
+
+    .counter {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.3;
+      letter-spacing: 1.5px;
+      align-self: flex-start;
+    }
+
+    /* Card viewport */
+    .card-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      perspective: 1400px;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* 3D card */
+    .card {
+      width: min(340px, calc(100vw - 48px));
+      height: min(480px, calc(100dvh - 210px));
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 24px;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 28px;
+    }
+
+    /* BACK (resting state) */
+    .card-back {
+      background: #181818;
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .card-back .back-title {
+      font-size: 20px;
+      font-weight: 300;
+      opacity: 0.45;
+      letter-spacing: 0.5px;
+    }
+
+    .card-back .back-hint {
+      margin-top: 12px;
+      font-size: 11px;
+      opacity: 0.2;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    /* FRONT (revealed) */
+    .card-front {
+      transform: rotateY(180deg);
+      justify-content: space-between;
+    }
+
+    .card-front[data-cat="Conexão"]    { background: var(--color-conexao); }
+    .card-front[data-cat="Intimidade"] { background: var(--color-intimidade); }
+    .card-front[data-cat="Desejo"]     { background: var(--color-desejo); }
+    .card-front[data-cat="Humor"]      { background: var(--color-humor); }
+
+    .card-category {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      opacity: 0.65;
+      align-self: flex-start;
+    }
+
+    .card-question {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(18px, 5vw, 23px);
+      font-weight: 400;
+      line-height: 1.6;
+      padding: 20px 0;
+    }
+
+    .card-brand {
+      font-size: 11px;
+      opacity: 0.35;
+      letter-spacing: 1px;
+      font-weight: 300;
+    }
+
+    /* ── NEXT BUTTON AREA ── */
+    .btn-next-wrap {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn-next-wrap.invisible {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ── SCREEN 3 — END ── */
+    #screen-end .end-title {
+      font-size: clamp(26px, 7vw, 38px);
+      font-weight: 300;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    #screen-end .end-subtitle {
+      margin-top: 16px;
+      font-size: 16px;
+      opacity: 0.38;
+      text-align: center;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    #screen-end .btn-restart {
+      margin-top: 60px;
+    }
+
+    /* ── SHARED BUTTON ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 40px;
+      border-radius: 100px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.055);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      -webkit-user-select: none;
+      user-select: none;
+      outline: none;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .btn-next {
+      font-size: 14px;
+      opacity: 0.75;
+      padding: 0 36px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1 — START -->
+  <div id="screen-start" class="screen">
+    <p class="app-title">Fio Invisível</p>
+    <p class="app-subtitle">perguntas para dois</p>
+    <button class="btn btn-start" onclick="startGame()">Iniciar</button>
+  </div>
+
+  <!-- SCREEN 2 — GAME -->
+  <div id="screen-game" class="screen hidden">
+    <p class="counter" id="counter">1 / 51</p>
+
+    <div class="card-area" id="card-area" onclick="flipCard()">
+      <div class="card" id="card">
+        <!-- Back side (shown first) -->
+        <div class="card-face card-back">
+          <p class="back-title">Fio Invisível</p>
+          <p class="back-hint">toque para revelar</p>
+        </div>
+        <!-- Front side (revealed on flip) -->
+        <div class="card-face card-front" id="card-front" data-cat="">
+          <p class="card-category" id="card-category"></p>
+          <p class="card-question" id="card-question"></p>
+          <p class="card-brand">Fio Invisível</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-next-wrap invisible" id="btn-next-wrap">
+      <button class="btn btn-next" onclick="nextCard()">Próxima →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 — END -->
+  <div id="screen-end" class="screen hidden">
+    <p class="end-title">Vocês chegaram ao fim</p>
+    <p class="end-subtitle">Espero que tenha sido especial.</p>
+    <button class="btn btn-restart" onclick="restartGame()">Jogar de novo</button>
+  </div>
+
+  <script>
+    const DECK = [
+      // ── Conexão ──
+      { cat: "Conexão", q: "Qual é uma experiência que você ainda não viveu mas morreria de vontade de ter comigo?" },
+      { cat: "Conexão", q: "O que você acha que nos faz diferentes de outros casais?" },
+      { cat: "Conexão", q: "Tem algo que você queria que a gente fizesse mais juntos?" },
+      { cat: "Conexão", q: "Qual memória nossa você mais guarda com carinho?" },
+      { cat: "Conexão", q: "Como você descreveria nossa relação pra alguém que nunca nos viu juntos?" },
+      { cat: "Conexão", q: "Se pudesse mudar uma coisa no nosso dia a dia juntos, o que seria?" },
+      { cat: "Conexão", q: "O que você mais admira em mim que nunca me falou diretamente?" },
+      { cat: "Conexão", q: "Qual foi o momento que você mais sentiu que me amava de verdade?" },
+      { cat: "Conexão", q: "Tem algo que você sente que eu não entendo direito sobre você?" },
+      { cat: "Conexão", q: "Como você imagina a gente daqui a 10 anos — rotina, lugar, estilo de vida?" },
+      { cat: "Conexão", q: "O que você acha que ainda não exploramos juntos e deveria?" },
+      { cat: "Conexão", q: "Qual foi a época da nossa relação que você mais gostou e por quê?" },
+      { cat: "Conexão", q: "Tem algo que você sente falta na nossa relação mas não sabe como trazer à tona?" },
+      { cat: "Conexão", q: "Se você pudesse me dar um presente sem limite de dinheiro, o que seria e por quê?" },
+      { cat: "Conexão", q: "Tem algo que você acha que mudou em mim desde que a gente ficou junto — pra bem ou pra mal?" },
+      // ── Intimidade ──
+      { cat: "Intimidade", q: "O que te faz sentir mais seguro(a) comigo?" },
+      { cat: "Intimidade", q: "Tem algo que eu faço que te deixa mais feliz sem eu perceber?" },
+      { cat: "Intimidade", q: "Como você prefere que eu demonstre amor no dia a dia?" },
+      { cat: "Intimidade", q: "Tem algo que você gostaria que eu fizesse mais na cama?" },
+      { cat: "Intimidade", q: "Tem alguma fantasia que você nunca colocou em prática e queria?" },
+      { cat: "Intimidade", q: "O que te faz saber que estou no mau humor sem eu falar nada?" },
+      { cat: "Intimidade", q: "Qual parte do meu corpo você mais gosta e por quê?" },
+      { cat: "Intimidade", q: "Já fantasiou com algo diferente que queria tentar comigo?" },
+      { cat: "Intimidade", q: "O que eu faço que te faz sentir que sou completamente seu(sua)?" },
+      { cat: "Intimidade", q: "Tem algo que eu já fiz por você que você queria que eu repetisse?" },
+      { cat: "Intimidade", q: "O que você precisaria pra se sentir mais à vontade de me contar qualquer coisa?" },
+      { cat: "Intimidade", q: "Com que frequência você gostaria que a gente tivesse mais intimidade física?" },
+      { cat: "Intimidade", q: "Tem algo que você quer que eu faça com você que nunca teve coragem de propor?" },
+      { cat: "Intimidade", q: "Qual é a coisa mais ousada que você já pensou em fazer comigo?" },
+      { cat: "Intimidade", q: "Já pensou em a gente tentar algo fora de casa? Onde você fantasiou?" },
+      { cat: "Intimidade", q: "Tem alguma situação ou clima diferente que te deixaria mais excitado(a) do que a rotina?" },
+      // ── Desejo ──
+      { cat: "Desejo", q: "Tem algum momento — abraço, beijo, ficar deitado(a) no meu peito — que você sente falta de ter mais?" },
+      { cat: "Desejo", q: "Tem algum jeito que eu te toco que você sente falta?" },
+      { cat: "Desejo", q: "O que eu poderia fazer pra você se sentir mais desejado(a) no dia a dia, fora da cama?" },
+      { cat: "Desejo", q: "Tem algum jeito de carinho que você gosta mas a gente acabou deixando de lado?" },
+      { cat: "Desejo", q: "O que te deixa mais confortável pra receber carinho — clima, momento, jeito?" },
+      { cat: "Desejo", q: "Quando você me abraça, o que você sente?" },
+      { cat: "Desejo", q: "Tem algo que eu fazia antes que te deixava mais à vontade comigo e parei de fazer?" },
+      { cat: "Desejo", q: "O que te coloca no clima de ficar juntinho(a), sem ser necessariamente sexo?" },
+      { cat: "Desejo", q: "Se pudesse escolher um momento do dia pra a gente parar tudo e só se curtir, qual seria?" },
+      { cat: "Desejo", q: "O que te faz sentir desejado(a) além do sexo?" },
+      // ── Humor ──
+      { cat: "Humor", q: "Se a nossa relação fosse um filme, qual gênero seria e por quê?" },
+      { cat: "Humor", q: "Qual foi a situação mais estranha que passamos juntos?" },
+      { cat: "Humor", q: "Se tivéssemos um emoji secreto pra quando estou no limite, qual seria?" },
+      { cat: "Humor", q: "Qual coisa estranha que eu faço você acha engraçada mas nunca comentou?" },
+      { cat: "Humor", q: "Se eu fosse um personagem de série, qual seria e em que momento estaria?" },
+      { cat: "Humor", q: "Se você pudesse passar um dia inteiro fazendo qualquer coisa comigo sem limitação, como seria?" },
+      { cat: "Humor", q: "Se a gente pudesse sumir por um fim de semana sem contar pra ninguém, o que faríamos?" },
+      { cat: "Humor", q: "Qual é o pior presente que eu já te dei? Pode falar a verdade agora." },
+      { cat: "Humor", q: "Se você pudesse me \"atualizar\" como se fosse um app, qual bug corrigiria primeiro?" },
+      { cat: "Humor", q: "Qual é a desculpa mais idiota que eu já usei pra não fazer algo?" },
+    ];
+
+    let shuffled = [];
+    let currentIndex = 0;
+    let isFlipped = false;
+
+    function fisherYates(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Shuffle each category pile independently, then interleave round-robin
+    // so no two consecutive cards share a category.
+    function shuffleDeck(deck) {
+      const groups = {};
+      for (const card of deck) {
+        (groups[card.cat] ??= []).push(card);
+      }
+      const piles = Object.values(groups).map(fisherYates);
+      // Shuffle the order in which categories appear in the first round
+      const orderedPiles = fisherYates(piles);
+
+      const result = [];
+      let active = [...orderedPiles];
+      while (active.length) {
+        // Rotate pile order each round so the leading category varies
+        active = fisherYates(active);
+        const next = [];
+        for (const pile of active) {
+          result.push(pile.shift());
+          if (pile.length) next.push(pile);
+        }
+        active = next;
+      }
+      return result;
+    }
+
+    function show(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function loadCard(index) {
+      const item = shuffled[index];
+      const card = document.getElementById('card');
+      const front = document.getElementById('card-front');
+      const btnWrap = document.getElementById('btn-next-wrap');
+
+      // Reset to back-face
+      isFlipped = false;
+      card.classList.remove('flipped');
+      btnWrap.classList.add('invisible');
+      document.getElementById('card-area').style.pointerEvents = 'auto';
+
+      // Populate content
+      front.setAttribute('data-cat', item.cat);
+      document.getElementById('card-category').textContent = item.cat;
+      document.getElementById('card-question').textContent = item.q;
+      document.getElementById('counter').textContent =
+        `${index + 1} / ${shuffled.length}`;
+    }
+
+    function flipCard() {
+      if (isFlipped) return;
+      isFlipped = true;
+
+      const card = document.getElementById('card');
+      const btnWrap = document.getElementById('btn-next-wrap');
+      const area = document.getElementById('card-area');
+
+      card.classList.add('flipped');
+      area.style.pointerEvents = 'none';
+
+      // Show next button after flip halfway
+      setTimeout(() => btnWrap.classList.remove('invisible'), 280);
+    }
+
+    function nextCard() {
+      currentIndex++;
+      if (currentIndex >= shuffled.length) {
+        show('screen-end');
+        return;
+      }
+      loadCard(currentIndex);
+    }
+
+    function startGame() {
+      shuffled = shuffleDeck(DECK);
+      currentIndex = 0;
+      loadCard(0);
+      show('screen-game');
+    }
+
+    function restartGame() {
+      startGame();
+    }
+  </script>
+</body>
+</html>
